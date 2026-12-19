@@ -18,7 +18,7 @@ fun WaveAlphabetScrubber(
     onLetterSelected: (Char) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val letters = remember { ("A".."Z").toList().map { it[0] } }
+    val letters = remember { ('A'..'Z').toList() }
     val haptics = LocalHapticFeedback.current
     var heightPx by remember { mutableIntStateOf(1) }
     var lastChar by remember { mutableStateOf<Char?>(null) }
