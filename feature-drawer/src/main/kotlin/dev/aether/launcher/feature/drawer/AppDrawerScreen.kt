@@ -58,6 +58,9 @@ import dev.aether.launcher.core.model.LauncherSettings
 import dev.aether.launcher.core.ui.AppActionPopup
 import dev.aether.launcher.core.ui.AppIconView
 import dev.aether.launcher.core.ui.LongPressAction
+import android.content.pm.ShortcutInfo
+import dev.aether.launcher.core.ui.AppShortcutsDialog
+import dev.aether.launcher.core.ui.RenameAppDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -72,6 +75,25 @@ fun AppDrawerScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+
+    var renameTarget by remember { mutableStateOf<AppEntry?>(null) }
+    var shortcutsTarget by remember { mutableStateOf<Pair<AppEntry, List<ShortcutInfo>>?>(null) }
+
+    renameTarget?.let { target ->
+        RenameAppDialog(
+            app = target,
+            onDismiss = { renameTarget = null },
+            onConfirm = { newLabel -> viewModel.onIntent(DrawerIntent.RenameApp(target, newLabel)) }
+        )
+    }
+    shortcutsTarget?.let { (target, shortcuts) ->
+        AppShortcutsDialog(
+            app = target,
+            shortcuts = shortcuts,
+            onDismiss = { shortcutsTarget = null },
+            onShortcutClick = { info -> viewModel.onIntent(DrawerIntent.LaunchShortcut(info)) }
+        )
+    }
 
     val handleLongPressAction: (AppEntry, LongPressAction) -> Unit = { app, action ->
         when (action) {
@@ -89,6 +111,10 @@ fun AppDrawerScreen(
                 }
                 context.startActivity(intent)
             }
+            LongPressAction.HIDE_APP -> viewModel.onIntent(DrawerIntent.ToggleHideApp(app))
+            LongPressAction.LOCK_APP -> viewModel.onIntent(DrawerIntent.ToggleLockApp(app))
+            LongPressAction.EDIT_ICON_LABEL -> renameTarget = app
+            LongPressAction.APP_SHORTCUTS -> shortcutsTarget = app to viewModel.getShortcuts(app)
             else -> Unit
         }
     }

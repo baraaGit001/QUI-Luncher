@@ -39,6 +39,9 @@ import dev.aether.launcher.core.model.NavigationAxis
 import dev.aether.launcher.core.ui.AppActionPopup
 import dev.aether.launcher.core.ui.AppIconView
 import dev.aether.launcher.core.ui.LongPressAction
+import android.content.pm.ShortcutInfo
+import dev.aether.launcher.core.ui.AppShortcutsDialog
+import dev.aether.launcher.core.ui.RenameAppDialog
 
 @Composable
 fun HomeScreen(
@@ -64,6 +67,25 @@ fun HomeScreen(
 
     var swipeDelta by remember { mutableFloatStateOf(0f) }
 
+    var renameTarget by remember { mutableStateOf<AppEntry?>(null) }
+    var shortcutsTarget by remember { mutableStateOf<Pair<AppEntry, List<ShortcutInfo>>?>(null) }
+
+    renameTarget?.let { target ->
+        RenameAppDialog(
+            app = target,
+            onDismiss = { renameTarget = null },
+            onConfirm = { newLabel -> viewModel.onIntent(HomeIntent.RenameApp(target, newLabel)) }
+        )
+    }
+    shortcutsTarget?.let { (target, shortcuts) ->
+        AppShortcutsDialog(
+            app = target,
+            shortcuts = shortcuts,
+            onDismiss = { shortcutsTarget = null },
+            onShortcutClick = { info -> viewModel.onIntent(HomeIntent.LaunchShortcut(info)) }
+        )
+    }
+
     val handleLongPressAction: (AppEntry, LongPressAction) -> Unit = { app, action ->
         when (action) {
             LongPressAction.APP_INFO -> {
@@ -80,6 +102,10 @@ fun HomeScreen(
                 }
                 context.startActivity(intent)
             }
+            LongPressAction.HIDE_APP -> viewModel.onIntent(HomeIntent.ToggleHideApp(app))
+            LongPressAction.LOCK_APP -> viewModel.onIntent(HomeIntent.ToggleLockApp(app))
+            LongPressAction.EDIT_ICON_LABEL -> renameTarget = app
+            LongPressAction.APP_SHORTCUTS -> shortcutsTarget = app to viewModel.getShortcuts(app)
             else -> Unit
         }
     }
