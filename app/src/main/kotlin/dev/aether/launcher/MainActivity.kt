@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import dev.aether.launcher.core.theme.AetherTheme
 import dev.aether.launcher.feature.drawer.AppDrawerScreen
+import dev.aether.launcher.feature.home.HomeEditSheet
 import dev.aether.launcher.feature.home.HomeScreen
 import dev.aether.launcher.feature.home.SpringPhysics
 import dev.aether.launcher.feature.settings.SettingsScreen
@@ -48,9 +49,14 @@ class MainActivity : ComponentActivity() {
                 fontFamilyId = settings.fontFamilyId
             ) {
                 var destination by remember { mutableStateOf(LauncherDestination.HOME) }
+                var showHomeEditSheet by remember { mutableStateOf(false) }
 
-                BackHandler(enabled = destination != LauncherDestination.HOME) {
-                    destination = LauncherDestination.HOME
+                BackHandler(enabled = showHomeEditSheet || destination != LauncherDestination.HOME) {
+                    if (showHomeEditSheet) {
+                        showHomeEditSheet = false
+                    } else {
+                        destination = LauncherDestination.HOME
+                    }
                 }
 
                 Box(
@@ -60,7 +66,7 @@ class MainActivity : ComponentActivity() {
                             detectTapGestures(
                                 onLongPress = {
                                     if (destination == LauncherDestination.HOME) {
-                                        destination = LauncherDestination.SETTINGS
+                                        showHomeEditSheet = true
                                     }
                                 }
                             )
@@ -69,6 +75,16 @@ class MainActivity : ComponentActivity() {
                     HomeScreen(
                         onOpenDrawer = { destination = LauncherDestination.DRAWER }
                     )
+
+                    if (showHomeEditSheet && destination == LauncherDestination.HOME) {
+                        HomeEditSheet(
+                            onDismiss = { showHomeEditSheet = false },
+                            onOpenSettings = { destination = LauncherDestination.SETTINGS },
+                            onOpenPresets = { destination = LauncherDestination.SETTINGS },
+                            onAddPage = { destination = LauncherDestination.SETTINGS },
+                            onOpenWidgets = { destination = LauncherDestination.SETTINGS }
+                        )
+                    }
 
                     AnimatedVisibility(
                         visible = destination == LauncherDestination.DRAWER,
