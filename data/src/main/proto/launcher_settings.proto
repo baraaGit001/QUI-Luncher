@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+option java_package = "dev.aether.launcher.data.proto";
+option java_multiple_files = true;
+
+enum DrawerLayoutProto {
+  DRAWER_VERTICAL = 0;
+  DRAWER_HORIZONTAL = 1;
+  DRAWER_CATEGORIZED = 2;
+}
+
+enum PageTransitionProto {
+  TRANSITION_SLIDE = 0;
+  TRANSITION_DEPTH = 1;
+  TRANSITION_CUBE = 2;
+  TRANSITION_FADE = 3;
+}
+
+enum IconShapeProto {
+  SHAPE_SYSTEM = 0;
+  SHAPE_CIRCLE = 1;
+  SHAPE_SQUIRCLE = 2;
+  SHAPE_TEARDROP = 3;
+  SHAPE_ROUNDED_SQUARE = 4;
+}
+
+enum BadgeStyleProto {
+  BADGE_DOT = 0;
+  BADGE_COUNT = 1;
+  BADGE_HIDDEN = 2;
+}
+
+enum ThemeModeProto {
+  THEME_SYSTEM = 0;
+  THEME_LIGHT = 1;
+  THEME_DARK = 2;
+  THEME_AMOLED = 3;
+}
+
+message LauncherSettingsProto {
+  int32 home_columns = 1;
+  int32 home_rows = 2;
+  bool infinite_scroll = 3;
+  PageTransitionProto page_transition = 4;
+  bool show_home_labels = 5;
+
+  bool dock_enabled = 6;
+  int32 dock_columns = 7;
+  int32 dock_pages = 8;
+  bool dock_glass_effect = 9;
+
+  DrawerLayoutProto drawer_layout = 10;
+  int32 drawer_columns = 11;
+  bool drawer_fast_scroll = 12;
+  bool drawer_fuzzy_search = 13;
+
+  IconShapeProto icon_shape = 14;
+  float icon_size_dp = 15;
+  BadgeStyleProto badge_style = 16;
+  string icon_pack_package = 17;
+
+  ThemeModeProto theme_mode = 18;
+  bool dynamic_color = 19;
+  int64 accent_color_argb = 20;
+
+  bool haptics_enabled = 21;
+  bool onboarding_complete = 22;
+  string active_profile_id = 23;
+}
