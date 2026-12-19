@@ -1,10 +1,12 @@
 package dev.aether.launcher.feature.drawer
 
+import android.content.pm.ShortcutInfo
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.aether.launcher.core.model.AppCategory
+import dev.aether.launcher.core.model.AppEntry
 import dev.aether.launcher.core.model.AppKey
 import dev.aether.launcher.core.search.FuzzyMatcher
 import dev.aether.launcher.data.apps.AppsRepository
@@ -35,6 +37,7 @@ class DrawerViewModel @Inject constructor(
         selectedCategory
     ) { allApps, settings, q, cat ->
         val visible = allApps.filterNot { it.isHidden }
+        val hidden = allApps.filter { it.isHidden }
         val filtered = if (q.isBlank()) {
             visible
         } else {
@@ -59,6 +62,7 @@ class DrawerViewModel @Inject constructor(
             settings = settings,
             query = q,
             apps = displayApps,
+            hiddenApps = hidden,
             categorized = byCategory,
             alphabet = displayApps.map { it.initial }.distinct().sorted(),
             selectedCategory = cat
@@ -66,6 +70,8 @@ class DrawerViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DrawerUiState())
 
     suspend fun loadIcon(key: AppKey): ImageBitmap? = iconCache.getIcon(key)
+
+    fun getShortcuts(entry: AppEntry): List<ShortcutInfo> = appsRepository.getAppShortcuts(entry)
 
     fun onIntent(intent: DrawerIntent) {
         when (intent) {
@@ -77,6 +83,16 @@ class DrawerViewModel @Inject constructor(
             is DrawerIntent.LaunchApp -> viewModelScope.launch {
                 appsRepository.launch(intent.app)
             }
+            is DrawerIntent.ToggleHideApp -> viewModelScope.launch {
+                appsRepository.setHidden(intent.app, !intent.app.isHidden)
+            }
+            is DrawerIntent.ToggleLockApp -> viewModelScope.launch {
+                appsRepository.setLocked(intent.app, !intent.app.isLocked)
+            }
+            is DrawerIntent.RenameApp -> viewModelScope.launch {
+                appsRepository.setCustomLabel(intent.app, intent.newLabel)
+            }
+            is DrawerIntent.LaunchShortcut -> appsRepository.launchShortcut(intent.shortcut)
         }
     }
 }
