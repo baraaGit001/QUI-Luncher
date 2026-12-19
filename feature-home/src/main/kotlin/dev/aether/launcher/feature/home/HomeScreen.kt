@@ -1,5 +1,8 @@
 package dev.aether.launcher.feature.home
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,7 +24,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,7 +35,10 @@ import dev.aether.launcher.core.model.AppEntry
 import dev.aether.launcher.core.model.AppKey
 import dev.aether.launcher.core.model.HomeItem
 import dev.aether.launcher.core.model.LauncherSettings
+import dev.aether.launcher.core.model.NavigationAxis
+import dev.aether.launcher.core.ui.AppActionPopup
 import dev.aether.launcher.core.ui.AppIconView
+import dev.aether.launcher.core.ui.LongPressAction
 
 @Composable
 fun HomeScreen(
@@ -38,7 +48,14 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val settings = state.settings
-    val realPageCount = state.homePages.size.coerceAtLeast(1)
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+
+    val visiblePages = remember(state.homePages, settings.enableSecondPage) {
+        if (settings.enableSecondPage) state.homePages
+        else state.homePages.take(1)
+    }
+    val realPageCount = visiblePages.size.coerceAtLeast(1)
 
     val useInfinite = settings.infiniteScroll && realPageCount > 1
     val pagerCount = if (useInfinite) Int.MAX_VALUE else realPageCount
@@ -46,6 +63,26 @@ fun HomeScreen(
     val pagerState = rememberPagerState(initialPage = startPage, pageCount = { pagerCount })
 
     var swipeDelta by remember { mutableFloatStateOf(0f) }
+
+    val handleLongPressAction: (AppEntry, LongPressAction) -> Unit = { app, action ->
+        when (action) {
+            LongPressAction.APP_INFO -> {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", app.packageName, null)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            }
+            LongPressAction.UNINSTALL -> {
+                val intent = Intent(Intent.ACTION_DELETE).apply {
+                    data = Uri.fromParts("package", app.packageName, null)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            }
+            else -> Unit
+        }
+    }
 
     Column(
         modifier = modifier
@@ -62,23 +99,54 @@ fun HomeScreen(
                 )
             }
     ) {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-        ) { virtualPage ->
-            val pageIndex = if (useInfinite) virtualPage % realPageCount else virtualPage
-            val pageOffset = (pagerState.currentPage - virtualPage) + pagerState.currentPageOffsetFraction
-            HomeGridPage(
-                items = state.homePages.getOrNull(pageIndex).orEmpty(),
-                settings = settings,
-                loadIcon = viewModel::loadIcon,
-                onAppClick = { viewModel.onIntent(HomeIntent.LaunchApp(it)) },
+        if (settings.homeAxis == NavigationAxis.HORIZONTAL) {
+            HorizontalPager(
+                state = pagerState,
+                beyondViewportPageCount = 1,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .pageTransition(settings.pageTransition, pageOffset)
-            )
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) { virtualPage ->
+                val pageIndex = if (useInfinite) virtualPage % realPageCount else virtualPage
+                val pageOffset = (pagerState.currentPage - virtualPage) + pagerState.currentPageOffsetFraction
+                HomeGridPage(
+                    items = visiblePages.getOrNull(pageIndex).orEmpty(),
+                    settings = settings,
+                    loadIcon = viewModel::loadIcon,
+                    onAppClick = { viewModel.onIntent(HomeIntent.LaunchApp(it)) },
+                    onLongPressHaptic = {
+                        if (settings.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    },
+                    onLongPressAction = handleLongPressAction,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pageTransition(settings.pageTransition, pageOffset)
+                )
+            }
+        } else {
+            VerticalPager(
+                state = pagerState,
+                beyondViewportPageCount = 1,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) { virtualPage ->
+                val pageIndex = if (useInfinite) virtualPage % realPageCount else virtualPage
+                val pageOffset = (pagerState.currentPage - virtualPage) + pagerState.currentPageOffsetFraction
+                HomeGridPage(
+                    items = visiblePages.getOrNull(pageIndex).orEmpty(),
+                    settings = settings,
+                    loadIcon = viewModel::loadIcon,
+                    onAppClick = { viewModel.onIntent(HomeIntent.LaunchApp(it)) },
+                    onLongPressHaptic = {
+                        if (settings.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    },
+                    onLongPressAction = handleLongPressAction,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pageTransition(settings.pageTransition, pageOffset)
+                )
+            }
         }
 
         if (settings.dockEnabled) {
@@ -98,11 +166,14 @@ private fun HomeGridPage(
     settings: LauncherSettings,
     loadIcon: suspend (AppKey) -> ImageBitmap?,
     onAppClick: (AppEntry) -> Unit,
+    onLongPressHaptic: () -> Unit,
+    onLongPressAction: (AppEntry, LongPressAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val grid = remember(items) {
         items.associateBy { it.row to it.column }
     }
+    var menuAppKey by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -123,17 +194,32 @@ private fun HomeGridPage(
                         contentAlignment = Alignment.Center
                     ) {
                         if (item is HomeItem.AppShortcut) {
-                            var icon by remember(item.app.key.stableId) { mutableStateOf<ImageBitmap?>(null) }
-                            LaunchedEffect(item.app.key.stableId) { icon = loadIcon(item.app.key) }
-                            AppIconView(
-                                app = item.app,
-                                icon = icon,
-                                iconSize = settings.iconSizeDp.dp,
-                                iconShape = settings.iconShape,
-                                badgeStyle = settings.badgeStyle,
-                                showLabel = settings.showHomeLabels,
-                                onClick = { onAppClick(item.app) }
-                            )
+                            val key = item.app.key.stableId
+                            var icon by remember(key) { mutableStateOf<ImageBitmap?>(null) }
+                            LaunchedEffect(key) { icon = loadIcon(item.app.key) }
+                            Box {
+                                AppIconView(
+                                    app = item.app,
+                                    icon = icon,
+                                    iconSize = settings.iconSizeDp.dp,
+                                    iconShape = settings.iconShape,
+                                    badgeStyle = settings.badgeStyle,
+                                    showLabel = settings.showHomeLabels,
+                                    onClick = { onAppClick(item.app) },
+                                    onLongClick = if (settings.longPressMenu) {
+                                        {
+                                            onLongPressHaptic()
+                                            menuAppKey = key
+                                        }
+                                    } else null
+                                )
+                                AppActionPopup(
+                                    expanded = settings.longPressMenu && menuAppKey == key,
+                                    app = item.app,
+                                    onDismiss = { menuAppKey = null },
+                                    onAction = { action -> onLongPressAction(item.app, action) }
+                                )
+                            }
                         }
                     }
                 }

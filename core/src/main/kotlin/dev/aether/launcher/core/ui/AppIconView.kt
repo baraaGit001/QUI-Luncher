@@ -1,8 +1,9 @@
 package dev.aether.launcher.core.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import dev.aether.launcher.core.model.BadgeStyle
 import dev.aether.launcher.core.model.IconShapeType
 import dev.aether.launcher.core.theme.toComposeShape
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AppIconView(
     app: AppEntry,
@@ -43,7 +45,8 @@ fun AppIconView(
     showLabel: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    labelColor: Color = Color.White
+    labelColor: Color = Color.White,
+    onLongClick: (() -> Unit)? = null
 ) {
     val badgeDescription = if (app.badgeCount > 0 && badgeStyle != BadgeStyle.HIDDEN) {
         ", ${app.badgeCount} notifications"
@@ -52,7 +55,11 @@ fun AppIconView(
     Column(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick)
+            .combinedClickable(
+                role = Role.Button,
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
             .semantics(mergeDescendants = true) {
                 contentDescription = "${app.displayLabel}$badgeDescription"
             }
