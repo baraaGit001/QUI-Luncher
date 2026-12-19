@@ -21,9 +21,9 @@ fun IconShapeType.toComposeShape(): Shape = when (this) {
         close()
     }
     IconShapeType.TEARDROP -> RoundedCornerShape(
-        topStart = 50,
-        topEnd = 50,
-        bottomEnd = 10,
-        bottomStart = 50
+        topStartPercent = 50,
+        topEndPercent = 50,
+        bottomEndPercent = 10,
+        bottomStartPercent = 50
     )
 }

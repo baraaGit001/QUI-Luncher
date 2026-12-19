@@ -35,6 +35,7 @@ dependencies {
     ksp(libs.room.compiler)
     api(libs.datastore)
     api(libs.protobuf.javalite)
+    api(libs.androidx.biometric)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }
