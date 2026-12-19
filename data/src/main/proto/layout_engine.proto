@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+option java_package = "dev.aether.launcher.data.proto";
+option java_multiple_files = true;
+
+enum LayoutPresetProto {
+  PRESET_CUSTOM_MIX = 0;
+  PRESET_ONE_UI_GRID = 1;
+  PRESET_IOS_FLUID = 2;
+  PRESET_NIAGARA_LIST = 3;
+}
+
+enum NavigationAxisProto {
+  NAV_HORIZONTAL = 0;
+  NAV_VERTICAL = 1;
+}
+
+enum PageStyleProto {
+  PAGE_GRID = 0;
+  PAGE_VERTICAL_LIST = 1;
+  PAGE_FREE_FORM = 2;
+  PAGE_WIDGET_BOARD = 3;
+}
+
+message HomePageConfigProto {
+  string page_id = 1;
+  int32 page_index = 2;
+  string title = 3;
+  PageStyleProto style = 4;
+  int32 rows = 5;
+  int32 columns = 6;
+  bool enabled = 7;
+}
+
+message LayoutEngineProto {
+  LayoutPresetProto preset = 1;
+  NavigationAxisProto home_axis = 2;
+  NavigationAxisProto drawer_axis = 3;
+  bool enable_second_page = 4;
+  bool enable_wave_scrubber = 5;
+  bool enable_inline_notifications = 6;
+  bool enable_ios_spring_physics = 7;
+  bool enable_smart_stacks = 8;
+  bool enable_long_press_menu = 9;
+  bool enable_bottom_reachability = 10;
+  bool enable_universal_search = 11;
+  string font_family_id = 12;
+  repeated HomePageConfigProto pages = 13;
+}
