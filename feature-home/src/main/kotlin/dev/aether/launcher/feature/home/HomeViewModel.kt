@@ -1,9 +1,11 @@
 package dev.aether.launcher.feature.home
 
+import android.content.pm.ShortcutInfo
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.aether.launcher.core.model.AppEntry
 import dev.aether.launcher.core.model.AppKey
 import dev.aether.launcher.core.model.HomeItem
 import dev.aether.launcher.data.apps.AppsRepository
@@ -63,10 +65,22 @@ class HomeViewModel @Inject constructor(
 
     suspend fun loadIcon(key: AppKey): ImageBitmap? = iconCache.getIcon(key)
 
+    fun getShortcuts(entry: AppEntry): List<ShortcutInfo> = appsRepository.getAppShortcuts(entry)
+
     fun onIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.LaunchApp -> viewModelScope.launch { appsRepository.launch(intent.app) }
             is HomeIntent.RemoveItem -> viewModelScope.launch { layoutRepository.removeItem(intent.itemId) }
+            is HomeIntent.ToggleHideApp -> viewModelScope.launch {
+                appsRepository.setHidden(intent.app, !intent.app.isHidden)
+            }
+            is HomeIntent.ToggleLockApp -> viewModelScope.launch {
+                appsRepository.setLocked(intent.app, !intent.app.isLocked)
+            }
+            is HomeIntent.RenameApp -> viewModelScope.launch {
+                appsRepository.setCustomLabel(intent.app, intent.newLabel)
+            }
+            is HomeIntent.LaunchShortcut -> appsRepository.launchShortcut(intent.shortcut)
             HomeIntent.OpenDrawer -> Unit
         }
     }

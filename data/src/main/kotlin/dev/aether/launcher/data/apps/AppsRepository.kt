@@ -3,6 +3,7 @@ package dev.aether.launcher.data.apps
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
 import android.os.Build
 import android.os.Process
 import android.os.UserHandle
@@ -18,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -104,17 +106,67 @@ class AppsRepository @Inject constructor(
     suspend fun launch(entry: AppEntry) {
         runCatching {
             launcherApps.startMainActivity(entry.key.componentName, entry.key.userHandle, null, null)
-            metadataDao.upsert(
-                AppMetadataEntity(
-                    componentKey = entry.key.stableId,
-                    customLabel = entry.customLabel,
-                    isHidden = entry.isHidden,
-                    isLocked = entry.isLocked,
-                    launchCount = entry.launchCount + 1,
+            updateMetadata(entry) { current ->
+                current.copy(
+                    launchCount = current.launchCount + 1,
                     lastLaunchedMs = System.currentTimeMillis()
                 )
-            )
+            }
         }
+    }
+
+    suspend fun setHidden(entry: AppEntry, hidden: Boolean) = withContext(Dispatchers.IO) {
+        updateMetadata(entry) { it.copy(isHidden = hidden) }
+    }
+
+    suspend fun setLocked(entry: AppEntry, locked: Boolean) = withContext(Dispatchers.IO) {
+        updateMetadata(entry) { it.copy(isLocked = locked) }
+    }
+
+    suspend fun setCustomLabel(entry: AppEntry, customLabel: String?) = withContext(Dispatchers.IO) {
+        val cleaned = customLabel?.trim()?.takeIf { it.isNotEmpty() }
+        updateMetadata(entry) { it.copy(customLabel = cleaned) }
+    }
+
+    fun getAppShortcuts(entry: AppEntry): List<ShortcutInfo> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return emptyList()
+        if (!launcherApps.hasShortcutHostPermission()) return emptyList()
+        return runCatching {
+            val query = LauncherApps.ShortcutQuery().apply {
+                setQueryFlags(
+                    LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
+                        LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
+                        LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
+                )
+                setPackage(entry.packageName)
+                setActivity(entry.key.componentName)
+            }
+            launcherApps.getShortcuts(query, entry.key.userHandle).orEmpty()
+        }.getOrDefault(emptyList())
+    }
+
+    fun launchShortcut(shortcut: ShortcutInfo) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
+        runCatching {
+            launcherApps.startShortcut(shortcut, null, null)
+        }
+    }
+
+    private suspend fun updateMetadata(
+        entry: AppEntry,
+        transform: (AppMetadataEntity) -> AppMetadataEntity
+    ) {
+        val existing = metadataDao.observeAll().first()
+            .firstOrNull { it.componentKey == entry.key.stableId }
+            ?: AppMetadataEntity(
+                componentKey = entry.key.stableId,
+                customLabel = entry.customLabel,
+                isHidden = entry.isHidden,
+                isLocked = entry.isLocked,
+                launchCount = entry.launchCount,
+                lastLaunchedMs = entry.lastLaunchedMs
+            )
+        metadataDao.upsert(transform(existing))
     }
 
     private fun loadPackage(packageName: String, user: UserHandle): List<AppEntry> =
