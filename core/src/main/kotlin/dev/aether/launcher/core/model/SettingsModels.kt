@@ -18,7 +18,14 @@ enum class BadgeStyle { DOT, COUNT, HIDDEN }
 enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 
 @Serializable
+enum class LayoutPreset { CUSTOM, ONE_UI, IOS, NIAGARA }
+
+@Serializable
+enum class NavigationAxis { HORIZONTAL, VERTICAL }
+
+@Serializable
 data class LauncherSettings(
+    val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
     val homeColumns: Int = 4,
     val homeRows: Int = 5,
     val infiniteScroll: Boolean = true,
@@ -41,5 +48,19 @@ data class LauncherSettings(
     val accentColorArgb: Long = 0xFF6750A4,
     val hapticsEnabled: Boolean = true,
     val onboardingComplete: Boolean = false,
-    val activeProfileId: String = "default"
-)
+    val activeProfileId: String = "default",
+    val layoutPreset: LayoutPreset = LayoutPreset.CUSTOM,
+    val homeAxis: NavigationAxis = NavigationAxis.HORIZONTAL,
+    val enableSecondPage: Boolean = true,
+    val iosSpringPhysics: Boolean = true,
+    val inlineNotifications: Boolean = true,
+    val longPressMenu: Boolean = true,
+    val bottomReachability: Boolean = true,
+    val smartStacks: Boolean = true,
+    val fontFamilyId: String = "system",
+    val universalSearch: Boolean = true
+) {
+    companion object {
+        const val CURRENT_SCHEMA_VERSION = 2
+    }
+}

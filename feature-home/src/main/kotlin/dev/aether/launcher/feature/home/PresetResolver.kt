@@ -1,39 +1,43 @@
 package dev.aether.launcher.feature.home
 
-import dev.aether.launcher.core.model.LayoutEngineConfig
+import dev.aether.launcher.core.model.DrawerLayoutMode
+import dev.aether.launcher.core.model.LauncherSettings
 import dev.aether.launcher.core.model.LayoutPreset
 import dev.aether.launcher.core.model.NavigationAxis
 
 object PresetResolver {
-    fun apply(preset: LayoutPreset, current: LayoutEngineConfig): LayoutEngineConfig =
+    fun apply(preset: LayoutPreset, current: LauncherSettings): LauncherSettings =
         when (preset) {
-            LayoutPreset.ONE_UI_GRID -> current.copy(
-                preset = preset,
+            LayoutPreset.ONE_UI -> current.copy(
+                layoutPreset = preset,
                 homeAxis = NavigationAxis.HORIZONTAL,
-                drawerAxis = NavigationAxis.HORIZONTAL,
-                enableBottomReachability = true,
-                enableWaveScrubber = false,
-                enableSmartStacks = true,
-                enableLongPressMenu = true
+                drawerLayout = DrawerLayoutMode.HORIZONTAL,
+                bottomReachability = true,
+                drawerFastScroll = false,
+                smartStacks = true,
+                longPressMenu = true,
+                dockEnabled = true
             )
-            LayoutPreset.IOS_FLUID -> current.copy(
-                preset = preset,
+            LayoutPreset.IOS -> current.copy(
+                layoutPreset = preset,
                 homeAxis = NavigationAxis.HORIZONTAL,
-                drawerAxis = NavigationAxis.HORIZONTAL,
-                enableIosSpringPhysics = true,
-                enableSmartStacks = true,
-                enableWaveScrubber = false,
-                enableLongPressMenu = true
+                drawerLayout = DrawerLayoutMode.CATEGORIZED,
+                iosSpringPhysics = true,
+                smartStacks = true,
+                drawerFastScroll = false,
+                longPressMenu = true,
+                dockGlassEffect = true
             )
-            LayoutPreset.NIAGARA_LIST -> current.copy(
-                preset = preset,
+            LayoutPreset.NIAGARA -> current.copy(
+                layoutPreset = preset,
                 homeAxis = NavigationAxis.VERTICAL,
-                drawerAxis = NavigationAxis.VERTICAL,
-                enableWaveScrubber = true,
-                enableInlineNotifications = true,
-                enableBottomReachability = true,
-                enableLongPressMenu = true
+                drawerLayout = DrawerLayoutMode.VERTICAL,
+                drawerFastScroll = true,
+                inlineNotifications = true,
+                bottomReachability = true,
+                longPressMenu = true,
+                dockEnabled = false
             )
-            LayoutPreset.CUSTOM_MIX -> current.copy(preset = LayoutPreset.CUSTOM_MIX)
+            LayoutPreset.CUSTOM -> current.copy(layoutPreset = LayoutPreset.CUSTOM)
         }
 }

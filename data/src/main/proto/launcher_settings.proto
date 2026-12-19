@@ -37,6 +37,18 @@ enum ThemeModeProto {
   THEME_AMOLED = 3;
 }
 
+enum LayoutPresetProto {
+  PRESET_CUSTOM = 0;
+  PRESET_ONE_UI = 1;
+  PRESET_IOS = 2;
+  PRESET_NIAGARA = 3;
+}
+
+enum NavigationAxisProto {
+  NAV_HORIZONTAL = 0;
+  NAV_VERTICAL = 1;
+}
+
 message LauncherSettingsProto {
   int32 home_columns = 1;
   int32 home_rows = 2;
@@ -66,4 +78,16 @@ message LauncherSettingsProto {
   bool haptics_enabled = 21;
   bool onboarding_complete = 22;
   string active_profile_id = 23;
+
+  int32 schema_version = 24;
+  LayoutPresetProto layout_preset = 25;
+  NavigationAxisProto home_axis = 26;
+  bool enable_second_page = 27;
+  bool ios_spring_physics = 28;
+  bool inline_notifications = 29;
+  bool long_press_menu = 30;
+  bool bottom_reachability = 31;
+  bool smart_stacks = 32;
+  string font_family_id = 33;
+  bool universal_search = 34;
 }

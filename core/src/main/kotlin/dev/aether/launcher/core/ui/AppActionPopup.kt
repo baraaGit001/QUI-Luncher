@@ -11,7 +11,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.aether.launcher.core.model.AppEntry
-import dev.aether.launcher.core.model.LongPressAction
+
+enum class LongPressAction {
+    APP_SHORTCUTS,
+    EDIT_ICON_LABEL,
+    ADD_TO_FOLDER,
+    LOCK_APP,
+    HIDE_APP,
+    APP_INFO,
+    REMOVE_FROM_HOME,
+    UNINSTALL
+}
 
 @Composable
 fun AppActionPopup(
