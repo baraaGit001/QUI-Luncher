@@ -182,7 +182,7 @@ fun AppDrawerScreen(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .fillMaxHeight()
-                            .padding(end = 2.dp, vertical = 16.dp)
+                            .padding(end = 2.dp, top = 16.dp, bottom = 16.dp)
                     )
                 }
             }
