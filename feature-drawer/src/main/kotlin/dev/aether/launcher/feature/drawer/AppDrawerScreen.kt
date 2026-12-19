@@ -1,5 +1,8 @@
 package dev.aether.launcher.feature.drawer
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +45,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,7 +55,9 @@ import dev.aether.launcher.core.model.AppEntry
 import dev.aether.launcher.core.model.AppKey
 import dev.aether.launcher.core.model.DrawerLayoutMode
 import dev.aether.launcher.core.model.LauncherSettings
+import dev.aether.launcher.core.ui.AppActionPopup
 import dev.aether.launcher.core.ui.AppIconView
+import dev.aether.launcher.core.ui.LongPressAction
 import kotlinx.coroutines.launch
 
 @Composable
@@ -62,6 +70,34 @@ fun AppDrawerScreen(
     val settings = state.settings
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+
+    val handleLongPressAction: (AppEntry, LongPressAction) -> Unit = { app, action ->
+        when (action) {
+            LongPressAction.APP_INFO -> {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", app.packageName, null)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            }
+            LongPressAction.UNINSTALL -> {
+                val intent = Intent(Intent.ACTION_DELETE).apply {
+                    data = Uri.fromParts("package", app.packageName, null)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            }
+            else -> Unit
+        }
+    }
+
+    val onLongPressHaptic: () -> Unit = {
+        if (settings.hapticsEnabled) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -144,6 +180,8 @@ fun AppDrawerScreen(
                     viewModel.onIntent(DrawerIntent.LaunchApp(it))
                     onDismiss()
                 },
+                onLongPressHaptic = onLongPressHaptic,
+                onLongPressAction = handleLongPressAction,
                 modifier = Modifier.weight(1f)
             )
             DrawerLayoutMode.VERTICAL, DrawerLayoutMode.CATEGORIZED -> Box(
@@ -165,7 +203,9 @@ fun AppDrawerScreen(
                             onClick = {
                                 viewModel.onIntent(DrawerIntent.LaunchApp(app))
                                 onDismiss()
-                            }
+                            },
+                            onLongPressHaptic = onLongPressHaptic,
+                            onLongPressAction = { action -> handleLongPressAction(app, action) }
                         )
                     }
                 }
@@ -196,13 +236,20 @@ private fun HorizontalPagedDrawer(
     settings: LauncherSettings,
     loadIcon: suspend (AppKey) -> ImageBitmap?,
     onAppClick: (AppEntry) -> Unit,
+    onLongPressHaptic: () -> Unit,
+    onLongPressAction: (AppEntry, LongPressAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val pageSize = (settings.drawerColumns * 5).coerceAtLeast(1)
-    val pages = remember(apps, pageSize) { apps.chunked(pageSize).ifEmpty { listOf(emptyList()) } }
-    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val perPage = (settings.drawerColumns * 5).coerceAtLeast(1)
+    val pages = remember(apps, perPage) { apps.chunked(perPage) }
+    val pagerState = rememberPagerState(pageCount = { pages.size.coerceAtLeast(1) })
 
-    HorizontalPager(state = pagerState, modifier = modifier.fillMaxWidth()) { page ->
+    HorizontalPager(
+        state = pagerState,
+        beyondViewportPageCount = 1,
+        modifier = modifier.fillMaxWidth()
+    ) { pageIndex ->
+        val pageApps = pages.getOrElse(pageIndex) { emptyList() }
         LazyVerticalGrid(
             columns = GridCells.Fixed(settings.drawerColumns),
             contentPadding = PaddingValues(16.dp),
@@ -210,12 +257,14 @@ private fun HorizontalPagedDrawer(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            items(pages[page], key = { it.key.stableId }) { app ->
+            items(pageApps, key = { it.key.stableId }) { app ->
                 DrawerAppItem(
                     app = app,
                     settings = settings,
                     loadIcon = loadIcon,
-                    onClick = { onAppClick(app) }
+                    onClick = { onAppClick(app) },
+                    onLongPressHaptic = onLongPressHaptic,
+                    onLongPressAction = { action -> onLongPressAction(app, action) }
                 )
             }
         }
@@ -227,18 +276,37 @@ private fun DrawerAppItem(
     app: AppEntry,
     settings: LauncherSettings,
     loadIcon: suspend (AppKey) -> ImageBitmap?,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongPressHaptic: () -> Unit,
+    onLongPressAction: (LongPressAction) -> Unit
 ) {
     var icon by remember(app.key.stableId) { mutableStateOf<ImageBitmap?>(null) }
+    var menuExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(app.key.stableId) { icon = loadIcon(app.key) }
-    AppIconView(
-        app = app,
-        icon = icon,
-        iconSize = settings.iconSizeDp.dp,
-        iconShape = settings.iconShape,
-        badgeStyle = settings.badgeStyle,
-        showLabel = true,
-        labelColor = MaterialTheme.colorScheme.onSurface,
-        onClick = onClick
-    )
+
+    Box(contentAlignment = Alignment.Center) {
+        AppIconView(
+            app = app,
+            icon = icon,
+            iconSize = settings.iconSizeDp.dp,
+            iconShape = settings.iconShape,
+            badgeStyle = settings.badgeStyle,
+            showLabel = true,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            onClick = onClick,
+            onLongClick = if (settings.longPressMenu) {
+                {
+                    onLongPressHaptic()
+                    menuExpanded = true
+                }
+            } else null
+        )
+        AppActionPopup(
+            expanded = settings.longPressMenu && menuExpanded,
+            app = app,
+            onDismiss = { menuExpanded = false },
+            onAction = onLongPressAction,
+            showRemoveFromHome = false
+        )
+    }
 }

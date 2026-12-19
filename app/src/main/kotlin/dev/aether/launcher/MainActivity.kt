@@ -44,7 +44,8 @@ class MainActivity : ComponentActivity() {
             AetherTheme(
                 themeMode = settings.themeMode,
                 dynamicColor = settings.dynamicColor,
-                accentColorArgb = settings.accentColorArgb
+                accentColorArgb = settings.accentColorArgb,
+                fontFamilyId = settings.fontFamilyId
             ) {
                 var destination by remember { mutableStateOf(LauncherDestination.HOME) }
 
