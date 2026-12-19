@@ -24,7 +24,7 @@ object ThemePackageValidator {
 
     private val ID_REGEX = Regex("^[a-z0-9][a-z0-9._-]{2,63}$")
     private val HEX_COLOR_REGEX = Regex("^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
-    private val PACKAGE_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$")
+    private val PACKAGE_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
     private val ALLOWED_ASSET_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp", "ttf", "otf", "json")
     private val BLOCKED_EXTENSIONS = setOf("dex", "so", "apk", "jar", "sh", "exe", "js", "kts")
 
@@ -61,7 +61,7 @@ object ThemePackageValidator {
 
     fun isSafeAssetPath(relativePath: String): Boolean {
         if (relativePath.isBlank()) return false
-        if (relativePath.startsWith("/") || relativePath.contains("\")) return false
+        if (relativePath.startsWith("/") || relativePath.contains('\\')) return false
         if (relativePath.split("/").any { it == ".." || it.isBlank() }) return false
         val ext = relativePath.substringAfterLast('.', missingDelimiterValue = "").lowercase()
         if (ext in BLOCKED_EXTENSIONS) return false
