@@ -9,6 +9,7 @@ import dev.aether.launcher.core.model.AppCategory
 import dev.aether.launcher.core.model.AppEntry
 import dev.aether.launcher.core.model.AppKey
 import dev.aether.launcher.core.search.FuzzyMatcher
+import dev.aether.launcher.core.search.SearchResult
 import dev.aether.launcher.core.search.UniversalSearchEngine
 import dev.aether.launcher.data.apps.AppsRepository
 import dev.aether.launcher.data.apps.IconCache
