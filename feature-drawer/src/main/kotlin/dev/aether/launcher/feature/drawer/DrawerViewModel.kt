@@ -39,10 +39,20 @@ class DrawerViewModel @Inject constructor(
     ) { allApps, settings, q, cat ->
         val visible = allApps.filterNot { it.isHidden }
         val hidden = allApps.filter { it.isHidden }
-        val filtered = if (q.isBlank()) {
-            visible
+        val universalResults = if (q.isNotBlank() && settings.universalSearch) {
+            UniversalSearchEngine.search(
+                rawQuery = q,
+                apps = allApps,
+                fuzzy = settings.drawerFuzzySearch
+            )
         } else {
-            visible.mapNotNull { app ->
+            emptyList()
+        }
+
+        val filtered = when {
+            q.isBlank() -> visible
+            settings.universalSearch -> universalResults.filterIsInstance<SearchResult.AppItem>().map { it.app }
+            else -> visible.mapNotNull { app ->
                 FuzzyMatcher.score(q, app.displayLabel, fuzzy = settings.drawerFuzzySearch)
                     ?.let { app to it }
             }
@@ -77,7 +87,8 @@ class DrawerViewModel @Inject constructor(
             universalResults = universal,
             categorized = byCategory,
             alphabet = displayApps.map { it.initial }.distinct().sorted(),
-            selectedCategory = cat
+            selectedCategory = cat,
+            searchResults = universalResults
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DrawerUiState())
 
