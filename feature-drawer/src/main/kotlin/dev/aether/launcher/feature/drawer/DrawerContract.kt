@@ -12,10 +12,10 @@ data class DrawerUiState(
     val query: String = "",
     val apps: List<AppEntry> = emptyList(),
     val hiddenApps: List<AppEntry> = emptyList(),
+    val universalResults: List<SearchResult> = emptyList(),
     val categorized: Map<AppCategory, List<AppEntry>> = emptyMap(),
     val alphabet: List<Char> = emptyList(),
-    val selectedCategory: AppCategory? = null,
-    val searchResults: List<SearchResult> = emptyList()
+    val selectedCategory: AppCategory? = null
 )
 
 sealed interface DrawerIntent {
