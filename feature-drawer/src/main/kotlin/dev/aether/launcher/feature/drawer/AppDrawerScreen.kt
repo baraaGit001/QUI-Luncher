@@ -282,7 +282,7 @@ fun AppDrawerScreen(
                                 ) {
                                     Icon(Icons.Rounded.Public, contentDescription = null)
                                     Text(
-                                        text = "Search web for "${result.query}"",
+                                        text = "Search web for ${result.query}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
