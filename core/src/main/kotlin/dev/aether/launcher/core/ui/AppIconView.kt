@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -49,14 +50,17 @@ fun AppIconView(
     onLongClick: (() -> Unit)? = null
 ) {
     val badgeDescription = if (app.badgeCount > 0 && badgeStyle != BadgeStyle.HIDDEN) {
-        ", ${app.badgeCount} notifications"
+        if (app.badgeCount == 1) ", 1 notification" else ", ${app.badgeCount} notifications"
     } else ""
 
     Column(
         modifier = modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .clip(MaterialTheme.shapes.medium)
             .combinedClickable(
                 role = Role.Button,
+                onClickLabel = "Open ${app.displayLabel}",
+                onLongClickLabel = if (onLongClick != null) "App options" else null,
                 onClick = onClick,
                 onLongClick = onLongClick
             )

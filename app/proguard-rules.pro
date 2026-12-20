@@ -21,3 +21,15 @@
 # Room
 -keep class * extends androidx.room.RoomDatabase { *; }
 -dontwarn androidx.room.paging.**
+
+# Launcher domain & theme models
+-keep class dev.aether.launcher.core.model.** { *; }
+-keep class dev.aether.launcher.core.theme.** { *; }
+
+# Keep crash report line numbers readable
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# Hilt / WorkManager optional warnings
+-dontwarn javax.annotation.**
+-dontwarn kotlin.Metadata

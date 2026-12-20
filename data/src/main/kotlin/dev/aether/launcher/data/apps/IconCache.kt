@@ -1,5 +1,6 @@
 package dev.aether.launcher.data.apps
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.graphics.Bitmap
@@ -30,7 +31,8 @@ class IconCache @Inject constructor(
     }
 
     suspend fun getIcon(key: AppKey, targetPx: Int = 192): ImageBitmap? {
-        memoryCache.get(key.stableId)?.let { return it }
+        val cacheKey = cacheKey(key, targetPx)
+        memoryCache.get(cacheKey)?.let { return it }
         return withContext(Dispatchers.IO) {
             val activityInfo = launcherApps.getActivityList(
                 key.componentName.packageName,
@@ -39,20 +41,39 @@ class IconCache @Inject constructor(
 
             val drawable = activityInfo.getBadgedIcon(densityDpi)
             val bitmap = drawableToBitmap(drawable, targetPx).asImageBitmap()
-            memoryCache.put(key.stableId, bitmap)
+            memoryCache.put(cacheKey, bitmap)
             bitmap
         }
     }
 
     fun evictPackage(packageName: String) {
+        val prefix = "$packageName/"
         memoryCache.snapshot().keys
-            .filter { it.startsWith("$packageName/") }
+            .filter { it.startsWith(prefix) }
             .forEach { memoryCache.remove(it) }
     }
 
+    fun trimMemory(level: Int) {
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> memoryCache.evictAll()
+            level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> memoryCache.trimToSize(maxKb / 2)
+        }
+    }
+
+    fun clear() {
+        memoryCache.evictAll()
+    }
+
+    private fun cacheKey(key: AppKey, targetPx: Int): String = "${key.stableId}@$targetPx"
+
     private fun drawableToBitmap(drawable: Drawable, sizePx: Int): Bitmap {
         if (drawable is BitmapDrawable && drawable.bitmap != null) {
-            return Bitmap.createScaledBitmap(drawable.bitmap, sizePx, sizePx, true)
+            val existing = drawable.bitmap
+            return if (existing.width == sizePx && existing.height == sizePx) {
+                existing
+            } else {
+                Bitmap.createScaledBitmap(existing, sizePx, sizePx, true)
+            }
         }
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)

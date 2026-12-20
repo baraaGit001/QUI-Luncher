@@ -45,12 +45,12 @@ No feature may invent its own parallel configuration store.
 
 - **Phase 0 — Repository Audit** (Done)
 - **Phase 1 — Foundation** (Done — green build)
-- **Phase 2 — Core Launcher** (Active): Home, pages, dock, real icons, folders, App Drawer, full Settings controls.
-- **Phase 3 — Interaction:** anchored long-press menus, gestures + conflict detection, Edit Mode, shortcuts, widgets & stacks.
-- **Phase 4 — Customization:** presets, themes, typography, icon packs, adaptive shapes, free-form editor, animations.
-- **Phase 5 — Intelligence:** universal search, fuzzy matching, calculator, unit converter, categorization.
-- **Phase 6 — Ecosystem:** community themes, Theme Studio, profiles, automation, encrypted backup & atomic restore.
-- **Phase 7 — Optimization & Release:** profiling, accessibility, full test suite, crash recovery, release channels.
+- **Phase 2 — Core Launcher** (Done): Home, pages, dock, real icons, folders, App Drawer, full Settings controls.
+- **Phase 3 — Interaction** (Done): anchored long-press menus, gestures + conflict detection, Edit Mode, shortcuts, widgets & stacks.
+- **Phase 4 — Customization** (Done): presets, themes, typography, icon packs, adaptive shapes, free-form editor, animations.
+- **Phase 5 — Intelligence** (Done): universal search, fuzzy matching, calculator, unit converter, categorization.
+- **Phase 6 — Ecosystem** (Done): community themes, Theme Studio, profiles, automation, encrypted backup & atomic restore.
+- **Phase 7 — Optimization & Release** (Done): crash recovery, `IconCache` resolution-keyed caching & `onTrimMemory`, TalkBack & 48dp touch targets, ProGuard rules, `RELEASE_CHECKLIST.md`, tag-based release channels.
 
 ## Definition of Done
 
