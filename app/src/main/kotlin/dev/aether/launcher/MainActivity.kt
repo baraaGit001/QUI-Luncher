@@ -1,7 +1,12 @@
 package dev.aether.launcher
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.aether.launcher.core.model.AppEntry
+import dev.aether.launcher.core.ui.LocalAppLaunchGate
+import dev.aether.launcher.data.privacy.BiometricLockManager
+import javax.inject.Inject
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -33,7 +38,10 @@ import dev.aether.launcher.feature.settings.SettingsViewModel
 private enum class LauncherDestination { HOME, DRAWER, SETTINGS }
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+
+    @Inject
+    lateinit var biometricLockManager: BiometricLockManager
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -49,6 +57,20 @@ class MainActivity : ComponentActivity() {
                 fontFamilyId = settings.fontFamilyId
             ) {
                 var destination by remember { mutableStateOf(LauncherDestination.HOME) }
+                val launchGate = remember(this@MainActivity) {
+                    { app: AppEntry, proceed: () -> Unit ->
+                        if (!app.isLocked || !biometricLockManager.canAuthenticate(this@MainActivity)) {
+                            proceed()
+                        } else {
+                            biometricLockManager.authenticate(
+                                activity = this@MainActivity,
+                                title = "Unlock ${app.displayLabel}",
+                                onSuccess = proceed,
+                                onError = { }
+                            )
+                        }
+                    }
+                }
                 var showHomeEditSheet by remember { mutableStateOf(false) }
 
                 BackHandler(enabled = showHomeEditSheet || destination != LauncherDestination.HOME) {
@@ -59,6 +81,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                CompositionLocalProvider(LocalAppLaunchGate provides launchGate) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -119,6 +142,7 @@ class MainActivity : ComponentActivity() {
                             viewModel = settingsViewModel
                         )
                     }
+                }
                 }
             }
         }

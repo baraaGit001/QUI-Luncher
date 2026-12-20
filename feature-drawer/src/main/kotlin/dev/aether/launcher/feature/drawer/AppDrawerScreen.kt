@@ -64,6 +64,7 @@ import dev.aether.launcher.core.model.DrawerLayoutMode
 import dev.aether.launcher.core.model.LauncherSettings
 import dev.aether.launcher.core.ui.AppActionPopup
 import dev.aether.launcher.core.ui.AppIconView
+import dev.aether.launcher.core.ui.LocalAppLaunchGate
 import dev.aether.launcher.core.ui.LongPressAction
 import android.content.pm.ShortcutInfo
 import dev.aether.launcher.core.ui.AppShortcutsDialog
@@ -79,6 +80,7 @@ fun AppDrawerScreen(
     viewModel: DrawerViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val launchGate = LocalAppLaunchGate.current
     val settings = state.settings
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
@@ -324,8 +326,10 @@ fun AppDrawerScreen(
                 settings = settings,
                 loadIcon = viewModel::loadIcon,
                 onAppClick = {
-                    viewModel.onIntent(DrawerIntent.LaunchApp(it))
-                    onDismiss()
+                    launchGate(it) {
+                        viewModel.onIntent(DrawerIntent.LaunchApp(it))
+                        onDismiss()
+                    }
                 },
                 onLongPressHaptic = onLongPressHaptic,
                 onLongPressAction = handleLongPressAction,
@@ -348,8 +352,10 @@ fun AppDrawerScreen(
                             settings = settings,
                             loadIcon = viewModel::loadIcon,
                             onClick = {
-                                viewModel.onIntent(DrawerIntent.LaunchApp(app))
-                                onDismiss()
+                                launchGate(app) {
+                                    viewModel.onIntent(DrawerIntent.LaunchApp(app))
+                                    onDismiss()
+                                }
                             },
                             onLongPressHaptic = onLongPressHaptic,
                             onLongPressAction = { action -> handleLongPressAction(app, action) }

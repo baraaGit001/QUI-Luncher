@@ -15,6 +15,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import dev.aether.launcher.core.ui.LocalAppLaunchGate
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -50,6 +51,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val launchGate = LocalAppLaunchGate.current
     val settings = state.settings
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -139,7 +141,7 @@ fun HomeScreen(
                     items = visiblePages.getOrNull(pageIndex).orEmpty(),
                     settings = settings,
                     loadIcon = viewModel::loadIcon,
-                    onAppClick = { viewModel.onIntent(HomeIntent.LaunchApp(it)) },
+                    onAppClick = { app -> launchGate(app) { viewModel.onIntent(HomeIntent.LaunchApp(app)) } },
                     onLongPressHaptic = {
                         if (settings.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
@@ -163,7 +165,7 @@ fun HomeScreen(
                     items = visiblePages.getOrNull(pageIndex).orEmpty(),
                     settings = settings,
                     loadIcon = viewModel::loadIcon,
-                    onAppClick = { viewModel.onIntent(HomeIntent.LaunchApp(it)) },
+                    onAppClick = { app -> launchGate(app) { viewModel.onIntent(HomeIntent.LaunchApp(app)) } },
                     onLongPressHaptic = {
                         if (settings.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
@@ -180,7 +182,7 @@ fun HomeScreen(
                 dockPages = state.dockPages,
                 settings = settings,
                 loadIcon = viewModel::loadIcon,
-                onAppClick = { viewModel.onIntent(HomeIntent.LaunchApp(it)) }
+                onAppClick = { app -> launchGate(app) { viewModel.onIntent(HomeIntent.LaunchApp(app)) } }
             )
         }
     }
