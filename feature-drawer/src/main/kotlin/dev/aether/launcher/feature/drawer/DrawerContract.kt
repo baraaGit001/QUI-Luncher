@@ -5,6 +5,7 @@ import dev.aether.launcher.core.model.AppCategory
 import dev.aether.launcher.core.model.AppEntry
 import dev.aether.launcher.core.model.DrawerLayoutMode
 import dev.aether.launcher.core.model.LauncherSettings
+import dev.aether.launcher.core.search.SearchResult
 
 data class DrawerUiState(
     val settings: LauncherSettings = LauncherSettings(),
@@ -13,7 +14,8 @@ data class DrawerUiState(
     val hiddenApps: List<AppEntry> = emptyList(),
     val categorized: Map<AppCategory, List<AppEntry>> = emptyMap(),
     val alphabet: List<Char> = emptyList(),
-    val selectedCategory: AppCategory? = null
+    val selectedCategory: AppCategory? = null,
+    val searchResults: List<SearchResult> = emptyList()
 )
 
 sealed interface DrawerIntent {

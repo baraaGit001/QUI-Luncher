@@ -98,7 +98,8 @@ class MainActivity : ComponentActivity() {
                         ) + fadeOut()
                     ) {
                         AppDrawerScreen(
-                            onDismiss = { destination = LauncherDestination.HOME }
+                            onDismiss = { destination = LauncherDestination.HOME },
+                            onOpenSettings = { destination = LauncherDestination.SETTINGS }
                         )
                     }
 
