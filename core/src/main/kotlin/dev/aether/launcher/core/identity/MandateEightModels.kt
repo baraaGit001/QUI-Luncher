@@ -5,7 +5,7 @@ import dev.aether.launcher.core.model.AppEntry
 import java.util.Calendar
 
 enum class ContextWindow(val greeting: String, val priorityCategories: Set<AppCategory>) {
-    MORNING("Good morning", setOf(AppCategory.PRODUCTIVITY, AppCategory.NEWS, AppCategory.COMMUNICATION)),
+    MORNING("Good morning", setOf(AppCategory.PRODUCTIVITY, AppCategory.UTILITIES, AppCategory.COMMUNICATION)),
     WORKDAY("Focus time", setOf(AppCategory.PRODUCTIVITY, AppCategory.COMMUNICATION, AppCategory.FINANCE)),
     EVENING("Good evening", setOf(AppCategory.MEDIA, AppCategory.SOCIAL, AppCategory.COMMUNICATION)),
     NIGHT("Wind down", setOf(AppCategory.MEDIA, AppCategory.UTILITIES)),
@@ -67,7 +67,7 @@ object DesktopLayoutCalculator {
 enum class WorkspaceProfile(val label: String, val hiddenCategories: Set<AppCategory>) {
     PERSONAL("Personal", emptySet()),
     WORK("Work", setOf(AppCategory.GAMES, AppCategory.SOCIAL)),
-    DEEP_FOCUS("Deep Focus", setOf(AppCategory.GAMES, AppCategory.SOCIAL, AppCategory.MEDIA, AppCategory.NEWS))
+    DEEP_FOCUS("Deep Focus", setOf(AppCategory.GAMES, AppCategory.SOCIAL, AppCategory.MEDIA, AppCategory.SHOPPING))
 }
 
 object WorkspaceFilter {
