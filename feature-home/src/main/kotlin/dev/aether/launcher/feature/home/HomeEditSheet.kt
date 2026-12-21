@@ -31,7 +31,8 @@ fun HomeEditSheet(
     onOpenSettings: () -> Unit,
     onOpenPresets: () -> Unit,
     onAddPage: () -> Unit,
-    onOpenWidgets: () -> Unit
+    onOpenWidgets: () -> Unit,
+    onOpenFreeFormEditor: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -87,6 +88,15 @@ fun HomeEditSheet(
                         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         context.startActivity(intent)
                     }
+                }
+            )
+            EditSheetRow(
+                icon = Icons.Rounded.ViewQuilt,
+                title = "Free-form editor",
+                subtitle = "Drag, snap, align, lock, and undo placements",
+                onClick = {
+                    onDismiss()
+                    onOpenFreeFormEditor()
                 }
             )
             EditSheetRow(

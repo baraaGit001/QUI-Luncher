@@ -29,13 +29,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import dev.aether.launcher.core.theme.AetherTheme
 import dev.aether.launcher.feature.drawer.AppDrawerScreen
+import dev.aether.launcher.feature.home.FreeFormEditorScreen
 import dev.aether.launcher.feature.home.HomeEditSheet
 import dev.aether.launcher.feature.home.HomeScreen
 import dev.aether.launcher.feature.home.SpringPhysics
 import dev.aether.launcher.feature.settings.SettingsScreen
 import dev.aether.launcher.feature.settings.SettingsViewModel
 
-private enum class LauncherDestination { HOME, DRAWER, SETTINGS }
+private enum class LauncherDestination { HOME, DRAWER, SETTINGS, FREE_FORM }
 
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
@@ -105,7 +106,8 @@ class MainActivity : FragmentActivity() {
                             onOpenSettings = { destination = LauncherDestination.SETTINGS },
                             onOpenPresets = { destination = LauncherDestination.SETTINGS },
                             onAddPage = { destination = LauncherDestination.SETTINGS },
-                            onOpenWidgets = { destination = LauncherDestination.SETTINGS }
+                            onOpenWidgets = { destination = LauncherDestination.SETTINGS },
+                            onOpenFreeFormEditor = { destination = LauncherDestination.FREE_FORM }
                         )
                     }
 
@@ -123,6 +125,16 @@ class MainActivity : FragmentActivity() {
                         AppDrawerScreen(
                             onDismiss = { destination = LauncherDestination.HOME },
                             onOpenSettings = { destination = LauncherDestination.SETTINGS }
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = destination == LauncherDestination.FREE_FORM,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        FreeFormEditorScreen(
+                            onClose = { destination = LauncherDestination.HOME }
                         )
                     }
 
