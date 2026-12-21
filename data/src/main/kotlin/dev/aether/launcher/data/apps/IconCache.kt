@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.aether.launcher.core.model.AppKey
+import dev.aether.launcher.data.icons.IconPackLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -19,7 +20,8 @@ import javax.inject.Singleton
 
 @Singleton
 class IconCache @Inject constructor(
-    @ApplicationContext context: Context
+    @ApplicationContext context: Context,
+    private val iconPackLoader: IconPackLoader
 ) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val densityDpi = context.resources.displayMetrics.densityDpi
@@ -39,7 +41,7 @@ class IconCache @Inject constructor(
                 key.userHandle
             ).firstOrNull { it.componentName == key.componentName } ?: return@withContext null
 
-            val drawable = activityInfo.getBadgedIcon(densityDpi)
+            val drawable = iconPackLoader.getIconForComponent(key.componentName) ?: activityInfo.getBadgedIcon(densityDpi)
             val bitmap = drawableToBitmap(drawable, targetPx).asImageBitmap()
             memoryCache.put(cacheKey, bitmap)
             bitmap

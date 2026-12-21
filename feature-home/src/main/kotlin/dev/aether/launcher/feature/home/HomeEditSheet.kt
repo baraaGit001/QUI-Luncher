@@ -32,7 +32,8 @@ fun HomeEditSheet(
     onOpenPresets: () -> Unit,
     onAddPage: () -> Unit,
     onOpenWidgets: () -> Unit,
-    onOpenFreeFormEditor: () -> Unit = {}
+    onOpenFreeFormEditor: () -> Unit = {},
+    onOpenControlCenter: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -97,6 +98,15 @@ fun HomeEditSheet(
                 onClick = {
                     onDismiss()
                     onOpenFreeFormEditor()
+                }
+            )
+            EditSheetRow(
+                icon = Icons.Rounded.Settings,
+                title = "Quick control center",
+                subtitle = "Contextual greeting, workspace mode, and system controls",
+                onClick = {
+                    onDismiss()
+                    onOpenControlCenter()
                 }
             )
             EditSheetRow(

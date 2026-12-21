@@ -31,6 +31,7 @@ import dev.aether.launcher.core.theme.AetherTheme
 import dev.aether.launcher.feature.drawer.AppDrawerScreen
 import dev.aether.launcher.feature.home.FreeFormEditorScreen
 import dev.aether.launcher.feature.home.HomeEditSheet
+import dev.aether.launcher.feature.home.QuickControlCenterSheet
 import dev.aether.launcher.feature.home.HomeScreen
 import dev.aether.launcher.feature.home.SpringPhysics
 import dev.aether.launcher.feature.settings.SettingsScreen
@@ -73,6 +74,7 @@ class MainActivity : FragmentActivity() {
                     }
                 }
                 var showHomeEditSheet by remember { mutableStateOf(false) }
+                var showControlCenter by remember { mutableStateOf(false) }
 
                 BackHandler(enabled = showHomeEditSheet || destination != LauncherDestination.HOME) {
                     if (showHomeEditSheet) {
@@ -100,6 +102,13 @@ class MainActivity : FragmentActivity() {
                         onOpenDrawer = { destination = LauncherDestination.DRAWER }
                     )
 
+                    if (showControlCenter) {
+                        QuickControlCenterSheet(
+                            onDismiss = { showControlCenter = false },
+                            onOpenSettings = { destination = LauncherDestination.SETTINGS }
+                        )
+                    }
+
                     if (showHomeEditSheet && destination == LauncherDestination.HOME) {
                         HomeEditSheet(
                             onDismiss = { showHomeEditSheet = false },
@@ -107,7 +116,8 @@ class MainActivity : FragmentActivity() {
                             onOpenPresets = { destination = LauncherDestination.SETTINGS },
                             onAddPage = { destination = LauncherDestination.SETTINGS },
                             onOpenWidgets = { destination = LauncherDestination.SETTINGS },
-                            onOpenFreeFormEditor = { destination = LauncherDestination.FREE_FORM }
+                            onOpenFreeFormEditor = { destination = LauncherDestination.FREE_FORM },
+                            onOpenControlCenter = { showControlCenter = true }
                         )
                     }
 

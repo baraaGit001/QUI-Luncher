@@ -8,7 +8,13 @@ import dev.aether.launcher.core.model.LauncherSettings
 import dev.aether.launcher.core.model.LayoutPreset
 import dev.aether.launcher.core.model.NavigationAxis
 import dev.aether.launcher.core.model.ThemeMode
+import dev.aether.launcher.data.apps.IconCache
 import dev.aether.launcher.data.datastore.SettingsRepository
+import dev.aether.launcher.data.icons.IconPackInfo
+import dev.aether.launcher.data.icons.IconPackLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,22 +25,46 @@ import javax.inject.Inject
 
 data class SettingsUiState(
     val settings: LauncherSettings = LauncherSettings(),
-    val searchQuery: String = ""
+    val searchQuery: String = "",
+    val installedIconPacks: List<IconPackInfo> = emptyList()
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val iconPackLoader: IconPackLoader,
+    private val iconCache: IconCache
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
+    private val installedPacks = MutableStateFlow<List<IconPackInfo>>(emptyList())
 
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository.settings,
-        query
-    ) { settings, q ->
-        SettingsUiState(settings = settings, searchQuery = q)
+        query,
+        installedPacks
+    ) { settings, q, packs ->
+        SettingsUiState(settings = settings, searchQuery = q, installedIconPacks = packs)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    init {
+        viewModelScope.launch {
+            val packs = withContext(Dispatchers.IO) { iconPackLoader.getInstalledIconPacks() }
+            installedPacks.value = packs
+            val currentPack = settingsRepository.settings.first().iconPackPackage
+            if (currentPack.isNotBlank()) {
+                iconPackLoader.loadPack(currentPack)
+            }
+        }
+    }
+
+    fun applyIconPack(packageName: String) {
+        viewModelScope.launch {
+            iconPackLoader.loadPack(packageName)
+            iconCache.clear()
+            settingsRepository.update { it.copy(iconPackPackage = packageName) }
+        }
+    }
 
     fun onSearchQueryChanged(value: String) {
         query.value = value

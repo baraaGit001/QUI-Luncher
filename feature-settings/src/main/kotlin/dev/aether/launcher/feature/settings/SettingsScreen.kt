@@ -232,6 +232,21 @@ fun SettingsScreen(
                             )
                         }
                     }
+                    Text("Icon Pack", style = MaterialTheme.typography.bodySmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = settings.iconPackPackage.isBlank(),
+                            onClick = { viewModel.applyIconPack("") },
+                            label = { Text("Default") }
+                        )
+                        state.installedIconPacks.forEach { pack ->
+                            FilterChip(
+                                selected = settings.iconPackPackage == pack.packageName,
+                                onClick = { viewModel.applyIconPack(pack.packageName) },
+                                label = { Text(pack.label) }
+                            )
+                        }
+                    }
                     Text("Icon Size: ${settings.iconSizeDp.roundToInt()} dp", style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = settings.iconSizeDp,
