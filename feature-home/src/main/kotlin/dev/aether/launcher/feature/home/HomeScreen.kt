@@ -36,6 +36,7 @@ import dev.aether.launcher.core.model.AppEntry
 import dev.aether.launcher.core.model.AppKey
 import dev.aether.launcher.core.model.HomeItem
 import dev.aether.launcher.core.model.LauncherSettings
+import dev.aether.launcher.core.model.LayoutPreset
 import dev.aether.launcher.core.model.NavigationAxis
 import dev.aether.launcher.core.ui.AppActionPopup
 import dev.aether.launcher.core.ui.AppIconView
@@ -110,6 +111,28 @@ fun HomeScreen(
             LongPressAction.APP_SHORTCUTS -> shortcutsTarget = app to viewModel.getShortcuts(app)
             else -> Unit
         }
+    }
+
+    if (settings.layoutPreset == LayoutPreset.NIAGARA) {
+        val niagaraApps = remember(state.homePages, state.dockPages) {
+            (state.homePages + state.dockPages)
+                .flatten()
+                .filterIsInstance<HomeItem.AppShortcut>()
+                .map { it.app }
+        }
+        NiagaraHomeLayout(
+            apps = niagaraApps,
+            settings = settings,
+            loadIcon = viewModel::loadIcon,
+            onAppClick = { app -> launchGate(app) { viewModel.onIntent(HomeIntent.LaunchApp(app)) } },
+            onOpenDrawer = onOpenDrawer,
+            onLongPressHaptic = {
+                if (settings.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            },
+            onLongPressAction = handleLongPressAction,
+            modifier = modifier
+        )
+        return
     }
 
     Column(

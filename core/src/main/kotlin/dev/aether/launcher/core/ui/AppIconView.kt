@@ -19,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -76,7 +78,7 @@ fun AppIconView(
                 modifier = Modifier
                     .size(iconSize)
                     .clip(iconShape.toComposeShape())
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
+                    .let { if (icon == null) it.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)) else it },
                 contentAlignment = Alignment.Center
             ) {
                 if (icon != null) {
@@ -108,7 +110,7 @@ fun AppIconView(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = app.displayLabel,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.7f), offset = Offset(0f, 1f), blurRadius = 6f)),
                 color = labelColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
